@@ -15,3 +15,11 @@
 - Make the playbook idempotent so it can be safely rerun
 - Use Terraform to provision the Kubernetes VMs
 - Use Ansible to configure the VMs and install Kubernetes with kubeadm
+
+# ArgoCD
+
+https://192.168.122.178:30443/
+
+kubectl -n argocd get secret argocd-initial-admin-secret \
+ -o jsonpath="{.data.password}" | base64 -d
+echo
