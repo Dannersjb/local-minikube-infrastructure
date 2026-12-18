@@ -18,7 +18,7 @@
 
 # ArgoCD
 
-https://192.168.122.178:30443/
+https://192.168.122.225:30443/
 
 kubectl -n argocd get secret argocd-initial-admin-secret \
  -o jsonpath="{.data.password}" | base64 -d
