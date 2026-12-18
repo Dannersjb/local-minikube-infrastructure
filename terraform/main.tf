@@ -4,16 +4,19 @@ locals {
       memory = 4096
       vcpu   = 2
       disk   = 15
+      mac    = "52:54:00:10:00:10"
     }
     worker-1 = {
       memory = 2048
       vcpu   = 2
       disk   = 10
+      mac    = "52:54:00:10:00:21"
     }
     worker-2 = {
       memory = 2048
       vcpu   = 2
       disk   = 10
+      mac    = "52:54:00:10:00:22"
     }
   }
 
@@ -96,6 +99,18 @@ resource "libvirt_domain" "node" {
     ]
   }
 
+  # Without ACPI the q35 guest can't enumerate PCIe root ports, so the
+  # virtio disk and NIC are invisible and boot stalls in initramfs.
+  features = {
+    acpi = true
+    apic = {}
+  }
+
+  # Expose the host CPU (the default qemu64 model is slow and limited).
+  cpu = {
+    mode = "host-passthrough"
+  }
+
   devices = {
     disks = [
       {
@@ -132,6 +147,11 @@ resource "libvirt_domain" "node" {
     interfaces = [
       {
         type = "network"
+        # Fixed MAC so the guest's network config keeps matching if the
+        # VM is recreated while its disk is kept.
+        mac = {
+          address = each.value.mac
+        }
         source = {
           network = {
             network = "default"
